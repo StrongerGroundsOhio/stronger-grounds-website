@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
 <style>body{margin:0;background:#FBF2E9;color:#22301F;font:17px/1.5 Lato,sans-serif}main{max-width:720px;margin:0 auto;padding:24px 18px 60px}h1,h2{color:#18351F;line-height:1.1;margin:0 0 6px}h1{font-size:34px;font-weight:900}h2{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#A65926}a{color:#8F4A1C;font-weight:700}.c{background:#fff;padding:16px;margin:14px 0;border-left:5px solid #A65926}.big{font-size:30px;font-weight:900;color:#18351F;line-height:1.15}.s{font-size:14px;color:#4A5547}.r{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #e5d8cc;padding:8px 0}.help{background:#18351F;color:#FBF2E9;padding:12px 16px}.help a{color:#F6C79A}input,button{font:700 16px Lato,sans-serif;padding:10px}button{background:#A65926;color:#fff;border:0}</style></head><body><main>
 <p><a href="./">Stronger Grounds Ohio</a></p><h1>Today in Coshocton</h1><p id="date" class="s"></p>
-<div class="c"><h2>Next meeting</h2><div class="big" id="count"></div><div id="mtg"></div><p><a href="meetings.html">All Coshocton meetings</a></p></div>
+<div class="c"><h2>Next meeting</h2><div class="big" id="count"></div><div id="mtg"></div><div id="mwx"></div><p><a href="meetings.html">All Coshocton meetings</a></p></div>
 <div class="c"><h2>One thing for today</h2><div class="big" id="thing"></div></div>
 <div class="c"><h2>The rivers right now</h2><div id="river"><p>See the <a href="https://waterdata.usgs.gov/monitoring-location/USGS-03140500/">USGS gauge</a>.</p></div><p class="s">Live from the U.S. Geological Survey, preliminary readings. This is not a safety rating. Check conditions before you go on the water.</p></div>
 <div class="c" id="wx" hidden><h2>Weather</h2><div id="wxb"></div><p class="s">National Weather Service</p></div>
@@ -16,7 +16,7 @@ function clock(t){var a=t.split(':'),h=+a[0];return h===12&&a[1]==='00'?'Noon':(
 function tick(){var t=now(),best;M.forEach(function(x){var a=(x.day-t.wd+7)%7,s=mins(x.start),e=x.end?mins(x.end):s+60;if(a===0&&t.m>=e)a=7;var k=a*1440+s-t.m;if(!best||k<best.k)best={k:k,x:x}});
 var k=best.k,x=best.x,d=Math.floor(k/1440),h=Math.floor(k%1440/60),m=k%60;
 $('count').textContent=k<=0?'Happening now':'Starts in '+(d?d+(d>1?' days ':' day '):'')+(h?h+' hr ':'')+(d?'':m+' min');
-$('mtg').textContent=D[x.day]+', '+clock(x.start)+' · '+x.name+' · '+x.who+' · '+x.place;
+$('mtg').textContent=D[x.day]+', '+clock(x.start)+' · '+x.name+' · '+x.who+' · '+x.place;var w=$('mwx');w.dataset.d=x.day;w.dataset.s=x.start;w.dataset.e=x.end;if(window.sgoDecorate)sgoDecorate();
 $('date').textContent=new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric'});
 $('thing').textContent=T[t.n%T.length];days()}
 function get(){try{return localStorage.getItem('sgoStart')}catch(e){return window._s}}
@@ -30,4 +30,4 @@ function river(){fetch('https://waterservices.usgs.gov/nwis/iv/?format=json&site
 var box=$('river'),any=false,frag=document.createDocumentFragment();Object.keys(G).forEach(function(id){var v=o[id];if(!v)return;any=true;var r=document.createElement('div');r.className='r';var a=document.createElement('a');a.href='https://waterdata.usgs.gov/monitoring-location/USGS-'+id+'/';a.textContent=G[id];var b=document.createElement('span'),q=[];if(v['00065'])q.push((+v['00065']).toFixed(2)+' ft');if(v['00060'])q.push((+v['00060']).toLocaleString('en-US')+' cfs');b.textContent=q.join(' · ');var w=document.createElement('div');w.className='s';w.textContent='as of '+new Date(v.at).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'});var l=document.createElement('div');l.append(a,w);r.append(l,b);frag.append(r)});if(any){box.textContent='';box.append(frag)}}).catch(function(){})}
 function weather(){fetch('https://api.weather.gov/points/40.272,-81.8596').then(function(r){return r.json()}).then(function(j){return fetch(j.properties.forecast)}).then(function(r){return r.json()}).then(function(j){var b=$('wxb');b.textContent='';j.properties.periods.slice(0,6).forEach(function(p){var r=document.createElement('div');r.className='r';var a=document.createElement('b');a.textContent=p.name;var s=document.createElement('span');s.textContent=p.temperature+'°'+p.temperatureUnit+' · '+p.shortForecast;r.append(a,s);b.append(r)});$('wx').hidden=false}).catch(function(){})}
 river();weather();setInterval(river,900000);
-</script></body></html>
+</script><script src="wx.js"></script></body></html>
