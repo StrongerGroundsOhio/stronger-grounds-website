@@ -23,7 +23,7 @@ function card(m,label){var c=el('div',null,'m'+(m.checked?'':' u'));if(label)c.a
 function show(){
  var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
  var day=D.indexOf(p.weekday),now=(+p.hour%24)*60+ +p.minute;
- var list=M.map(function(m){var a=(m.day-day+7)%7,end=m.end?mins(m.end):mins(m.start)+60;if(a===0&&now>=end)a=7;return{m:m,a:a,k:a*1440+mins(m.start)}}).sort(function(x,y){return x.k-y.k});
+ var list=M.filter(function(m){return m.checked}).map(function(m){var a=(m.day-day+7)%7,end=m.end?mins(m.end):mins(m.start)+60;if(a===0&&now>=end)a=7;return{m:m,a:a,k:a*1440+mins(m.start)}}).sort(function(x,y){return x.k-y.k});
  var n=document.getElementById('next');n.textContent='';n.append(el('h2','Coming up next'));
  list.slice(0,2).forEach(function(x){n.append(card(x.m,x.a===0?(now>=mins(x.m.start)?'Happening now':'Today'):x.a===1?'Tomorrow':D[x.m.day]))});
 }
