@@ -13,8 +13,12 @@ a{color:inherit}a:hover{opacity:.82}
 #about,#meetings,#programs,#give{scroll-margin-top:60px}
 @media (max-width:700px){.qr{display:none!important}}
 @media (max-width:760px){img[alt^="Illustration of flathead"]{min-height:0!important;height:auto!important}}
+a:focus-visible,summary:focus-visible{outline:3px solid #D9772F;outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:40;background:#FFFFFF;color:#18351F;padding:10px 16px}
+#needs{scroll-margin-top:60px}
 </style>
 <body>
+<a class="skip" href="#meetings">Skip to meetings</a>
 <div class="sg" style="font-family:Lato,sans-serif;background:#FBF2E9;color:#22301F;font-size:18px;line-height:1.65">
 
 <header class="w" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:22px">
@@ -24,6 +28,36 @@ a{color:inherit}a:hover{opacity:.82}
   </nav>
 </header>
 <div id="menu" style="position:sticky;top:0;z-index:20;background:#FBF2E9;border-top:1px solid rgba(23,53,31,.22);border-bottom:1px solid rgba(23,53,31,.22)"><div class="w" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px clamp(16px,3cqw,28px);padding-top:6px;padding-bottom:6px"><a href="#about" style="font-weight:700;color:#18351F;text-decoration:none;padding:10px 0;font-size:16px">About</a><a href="#meetings" style="font-weight:700;color:#18351F;text-decoration:none;padding:10px 0;font-size:16px">Meetings</a><a href="#programs" style="font-weight:700;color:#18351F;text-decoration:none;padding:10px 0;font-size:16px">Programs</a><a href="#give" style="margin-left:auto;font-weight:700;font-size:15px;text-decoration:none;background:#A65926;color:#FFFFFF;padding:8px 18px">Donate</a></div></div>
+
+
+<div id="next" style="background:#18351F;color:#FBF2E9">
+  <div class="w" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:14px;padding-bottom:14px;font-size:16px">
+    <div><div id="nextText" aria-live="polite">Meetings: Tuesdays 6 to 8 p.m. and Saturdays 7 to 9 p.m.</div>
+      <div style="font-size:14px;opacity:.85">Salvation Army, 219 North 4th Street, Coshocton</div>
+      <div id="notice" role="status" style="display:none;font-weight:700;color:#F6C79A"></div></div>
+    <div><div style="font-weight:700">Emergency? <a href="tel:911" style="color:#F6C79A">Call 911</a></div>
+      <div>Need to talk? <a href="tel:988" style="color:#F6C79A">Call</a> or <a href="sms:988" style="color:#F6C79A">text</a> the 988 Lifeline</div>
+      <div style="font-size:14px"><a href="overdose-help.pdf" style="color:#F6C79A">Overdose: Don't leave. Call 911. What Ohio law protects.</a></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var M=[{d:2,s:18,e:19,n:'All Women, All Recovery (women only)'},{d:2,s:19,e:20,n:'SMART Recovery Family and Friends'},{d:6,s:19,e:21,n:'SMART Recovery'}];
+  var D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function h(x){return x>12?x-12:x}
+  function show(){
+    try{
+      var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+      var day=D.indexOf(p.weekday),now=(+p.hour%24)+p.minute/60,best=null;
+      M.forEach(function(m){var a=(m.d-day+7)%7;if(a===0&&now>=m.e)a=7;var k=a*24+m.s;if(!best||k<best.k)best={k:k,a:a,m:m}});
+      var m=best.m,when=best.a===0?(now>=m.s?'Meeting now':'Today'):best.a===1?'Tomorrow':D[m.d];
+      document.getElementById('nextText').textContent=(when==='Meeting now'?'Meeting now: ':'Next meeting: '+when+', '+h(m.s)+' to '+h(m.e)+' p.m. · ')+m.n;
+    }catch(e){}
+  }
+  show();setInterval(show,60000);
+  fetch('notice.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(t){var n=document.getElementById('notice');n.textContent=t;n.style.display='block'}}).catch(function(){});
+})();
+</script>
 
 <section style="position:relative;overflow:hidden">
   <div class="w split" style="padding-top:clamp(30px,6cqw,76px);padding-bottom:30px;align-items:end">
@@ -165,6 +199,20 @@ a{color:inherit}a:hover{opacity:.82}
   </div>
 </section>
 
+<section id="needs" style="background:#FFFFFF">
+  <div style="max-width:880px;margin:0 auto;padding:clamp(48px,7cqw,90px) clamp(22px,5cqw,80px)">
+    <div style="font-weight:700;color:#8F4A1C;letter-spacing:.18em;text-transform:uppercase;font-size:13px">How you can help today</div>
+    <h2 style="margin:10px 0 20px;font-weight:900;font-size:clamp(34px,4.6cqw,56px);line-height:1.05;color:#18351F">Where Help Is Needed Right Now</h2>
+    <ul style="margin:0;padding-left:22px">
+      <li><strong>Working laptops</strong>, USB-C charging preferred.</li>
+      <li><strong>Warm clothing</strong> to give away at meetings.</li>
+      <li><strong>Coffee and snacks</strong> for meeting nights.</li>
+      <li><strong>Volunteers</strong> with time, skills or tools.</li>
+    </ul>
+    <p style="margin:20px 0 0">Call or text <a href="tel:+17402913585">740-291-3585</a> before you drop anything off.</p>
+  </div>
+</section>
+
 <section id="give" style="background:#F1E2CC">
   <div class="w split" style="padding-top:clamp(64px,8cqw,112px);padding-bottom:clamp(64px,8cqw,112px);align-items:start">
     <div>
@@ -201,7 +249,7 @@ a{color:inherit}a:hover{opacity:.82}
     <div>
       <div style="font-weight:900;font-size:24px">Stronger Grounds Ohio</div>
       <p style="margin:12px 0 18px">Stronger Grounds Ohio is a 501(c)(3) nonprofit. EIN 42-3784135. Donations are tax-deductible as allowed by law.</p>
-      <a href="https://app.candid.org/profile/16717399/stronger-grounds-ohio-42-3784135/?pkId=390a001d-2afe-47af-9c0d-19f7893ba62a" target="_blank" rel="noopener" style="display:inline-block;color:#EDB98C;font-weight:700;text-align:center"><img src="https://widgets.guidestar.org/prod/v1/pdp/transparency-seal/16717399/svg" alt="Candid Seal of Transparency" width="120" height="120" style="display:block;margin:0 auto 10px;width:120px;height:120px;object-fit:contain">See our Candid profile</a>
+      <a href="https://app.candid.org/profile/16717399/stronger-grounds-ohio-42-3784135/?pkId=390a001d-2afe-47af-9c0d-19f7893ba62a" target="_blank" rel="noopener" style="display:inline-block;color:#EDB98C;font-weight:700;text-align:center"><img src="https://widgets.guidestar.org/prod/v1/pdp/transparency-seal/16717399/svg" alt="Candid Seal of Transparency" width="120" height="120" style="display:block;margin:0 auto 10px;width:120px;height:120px;object-fit:contain">See our Candid profile</a> <a href="transparency.html" style="display:inline-block;margin-left:18px;color:#EDB98C;font-weight:700">Transparency and sponsors</a>
     </div>
     <div>
       <p style="margin:0 0 10px">Email: <a href="mailto:info@strongergroundsohio.org">info@strongergroundsohio.org</a></p>
