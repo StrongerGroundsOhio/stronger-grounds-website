@@ -3,11 +3,11 @@
 var box=document.getElementById('sq'),out=document.getElementById('sr'),form=document.getElementById('sf');
 if(!box||!out)return;
 var data=null,loading=null;
-var syn={id:['identification','license'],ssn:['social security'],rehab:['treatment','detox'],detox:['withdrawal'],aa:['alcoholics anonymous'],na:['narcotics anonymous'],
+var syn={hungry:['food','meal','pantry','lunch'],sleep:['shelter','warming'],probation:['court'],id:['identification','license'],ssn:['social security'],rehab:['treatment','detox'],detox:['withdrawal'],aa:['alcoholics anonymous'],na:['narcotics anonymous'],
 narcan:['naloxone'],naloxone:['narcan'],od:['overdose'],food:['meal','pantry','lunch','bread'],eat:['food','meal','lunch'],homeless:['shelter','warming'],shelter:['warming','homeless'],
 ride:['transportation','transit'],bus:['transit'],job:['employment','work'],school:['college','ged'],clothes:['clothing'],doctor:['psychiatrist','provider'],
 counselor:['therapist','counseling'],counseling:['therapist','therapy'],meeting:['meetings'],fish:['fishing'],heat:['energy','heap'],electric:['energy','heap'],bills:['energy','assistance'],medicaid:['insurance']};
-var skip={a:1,an:1,the:1,i:1,to:1,of:1,in:1,is:1,my:1,me:1,for:1,and:1,or:1,do:1,how:1,can:1,where:1,get:1,need:1,help:1,near:1};
+var skip={im:1,"i'm":1,am:1,place:1,a:1,an:1,the:1,i:1,to:1,of:1,in:1,is:1,my:1,me:1,for:1,and:1,or:1,do:1,how:1,can:1,where:1,get:1,need:1,help:1,near:1};
 function clean(s){return s.replace(/\s+/g,' ').trim()}
 function parse(url,html){
   var d=new DOMParser().parseFromString(html,'text/html'),today=new Date(),t=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
@@ -58,15 +58,27 @@ function find(q){
   var seen={},per={};
   return res.filter(function(r){var k=r.i.p+'|'+r.i.h;if(seen[k]||(per[r.i.p]||0)>=2)return false;seen[k]=1;per[r.i.p]=(per[r.i.p]||0)+1;return true}).slice(0,8);
 }
+/* Answers that should always come first. */
+var pins=[
+ [/suicid|kill myself|want to die|end my life|self.?harm|depress|hopeless|crisis|panic|anxi/i,'Call or text 988 now','Free, any time, day or night. In an emergency call 911.','tel:988'],
+ [/overdos|not breathing|passed out/i,'Overdose: call 911 now','Then give naloxone (Narcan) if you have it.','tel:911'],
+ [/\bmeetings?\b|\baa\b|\bna\b|smart recovery|al.?anon/i,'Meeting calendar','Days, times and places in Coshocton.','meetings.html']
+];
+function pinned(q){
+  var n=0;pins.forEach(function(p){if(p[0].test(q)){var a=el('a','sx');a.href=p[3];a.appendChild(el('b','',p[1]));a.appendChild(el('span','',p[2]));out.insertBefore(a,out.children[n++]||null)}});
+  return n;
+}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
 function note(x){out.textContent='';out.appendChild(el('div','sn',x));out.hidden=false}
 function show(){
   var q=box.value.trim();
   if(q.length<2){out.hidden=true;return}
-  if(!data){note('Searching…');load().then(show,function(){note('Search did not load. Try again, or use the menu.')});return}
+  if(!data){note('Searching…');pinned(q);load().then(show,function(){note('Search did not load. Try again, or use the menu.')});return}
   var r=find(q);out.textContent='';out.hidden=false;
-  if(!r.length){out.appendChild(el('div','sn','Nothing found. Try one word, like food, detox or ID. You can also call or text 740-291-3585.'));return}
+  var top=pinned(q);
+  if(!r.length){if(!top)out.appendChild(el('div','sn','Nothing found. Try one word, like food, detox or ID. You can also call or text 740-291-3585.'));return}
   r.forEach(function(m){
+    if(top&&m.i.u.indexOf('meetings.html')===0&&!m.i.h)return;
     var i=m.i,a=el('a','sx');a.href=i.u;
     a.appendChild(el('b','',i.h&&i.h!==i.p?i.h:i.p));
     var from=Math.max(0,m.at-40);
