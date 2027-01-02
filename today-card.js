@@ -15,21 +15,21 @@ fetch('meetings.html').then(function(r){return r.text()}).then(function(s){
   function on(d){return M.filter(function(m){return m.day===d}).sort(function(a,b){return m2(a.start)-m2(b.start)})}
   var left=on(day).filter(function(m){return m.end?m2(m.end)>mins:m2(m.start)+45>mins});
   var box=$('ml');box.textContent='';var room=3;
-  function group(label,list){
+  function group(label,list,d){
     if(!list.length||room<1)return;
     var head=el('h2','',label.split(': ')[0]);var date=label.split(': ')[1];if(date){var sp=el('span','',date);sp.style.cssText='display:block;font-size:24px;line-height:1.25;letter-spacing:0;text-transform:none;color:#18351F';head.appendChild(sp)}box.appendChild(head);
     list.slice(0,room).forEach(function(m){
-      var a=el('a','row');a.href='meetings.html';
+      var a=el('a','row');a.href='meetings.html#'+days[d].toLowerCase();
       a.appendChild(el('b','',clock(m.start)));
       var t=el('span');t.appendChild(el('strong','',m.name));
       t.appendChild(el('small','',m.place.replace(/ \(.*\)/,'')+(m.who==='Open'?'':' · '+m.who.split(',')[0])+(m.checked?'':' · call first')+(/can vary/.test(m.place)?' · place can vary':'')));
       a.appendChild(t);box.appendChild(a);
     });
     var more=list.length-Math.min(list.length,room);room-=list.length-more;
-    if(more){var x=el('a','more','+ '+more+' more '+(/tomorrow/.test(label)?'tomorrow':'today'));x.href='meetings.html';box.appendChild(x)}
+    if(more){var x=el('a','more','+ '+more+' more '+(/tomorrow/.test(label)?'tomorrow':'today'));x.href='meetings.html#'+days[d].toLowerCase();box.appendChild(x)}
   }
-  group('Meetings today',left);
-  group('Meetings tomorrow: '+next,on((day+1)%7));
+  group('Meetings today',left,day);
+  group('Meetings tomorrow: '+next,on((day+1)%7),(day+1)%7);
 }).catch(function(){});
 fetch('notice.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(t){$('hn').textContent=t;$('hn').hidden=false}}).catch(function(){});
 function look(f,night){f=f.toLowerCase();
